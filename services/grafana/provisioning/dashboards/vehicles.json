@@ -1,0 +1,109 @@
+{
+  "uid": "vehicles",
+  "title": "Vehicle Detection",
+  "tags": ["vehicles"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Vehicle Events (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Line Crossings (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 8, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'line_crossing' AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Average Speed (km/h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 16, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT ROUND(AVG(speed_kmh)::numeric, 1) FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Vehicle Events Over Time",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, class, COUNT(*) AS count FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, class ORDER BY 1;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Vehicle Class Distribution",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Speed Distribution",
+      "type": "histogram",
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT speed_kmh FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Line Crossings by Camera",
+      "type": "barchart",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT camera_id, line_id, COUNT(*) AS crossings FROM events_event WHERE event_type = 'line_crossing' AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id, line_id ORDER BY crossings DESC LIMIT 20;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Zone Occupancy Events",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, zone_id, COUNT(*) AS count FROM events_event WHERE event_type IN ('zone_enter','zone_exit') AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' AND zone_id != '' GROUP BY 1, zone_id ORDER BY 1;",
+          "format": "time_series"
+        }
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"},
+  "templating": {"list": []}
+}

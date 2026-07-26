@@ -1,0 +1,124 @@
+{
+  "uid": "system-overview",
+  "title": "System Overview",
+  "tags": ["system"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Events (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Events/min (last hour)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*)::float / 60 FROM events_event WHERE ts > NOW() - INTERVAL '1 hour';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Active Devices",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_device WHERE online = true;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Total Captures (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_framecapture WHERE timestamp > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Events Over Time",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "fieldConfig": {
+        "defaults": {"custom": {"lineWidth": 2}}
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, COUNT(*) AS events FROM events_event WHERE ts > NOW() - INTERVAL '6 hours' GROUP BY 1 ORDER BY 1;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Events by Type",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT event_type, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY event_type ORDER BY count DESC;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Events by Class",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Captures Routed to Datasets",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_framecapture WHERE routed = true AND timestamp > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Active Cameras",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(DISTINCT camera_id) FROM events_devicecameraassignment WHERE enabled = true;",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"},
+  "templating": {"list": []}
+}

@@ -1,0 +1,97 @@
+{
+  "uid": "general-detection",
+  "title": "General Object Detection",
+  "tags": ["general"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Events (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Unique Classes (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 8, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(DISTINCT class) FROM events_event WHERE ts > NOW() - INTERVAL '24 hours';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Active Cameras",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 8, "x": 16, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(DISTINCT camera_id) FROM events_event WHERE ts > NOW() - INTERVAL '1 hour';",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Events by Class (Top 15)",
+      "type": "barchart",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC LIMIT 15;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Events Over Time by Type",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, event_type, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '6 hours' GROUP BY 1, event_type ORDER BY 1;",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Events by Camera",
+      "type": "barchart",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT camera_id, COUNT(*) AS events FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id ORDER BY events DESC;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Confidence Distribution",
+      "type": "histogram",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {
+          "rawSql": "SELECT score FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' AND score > 0;",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"},
+  "templating": {"list": []}
+}

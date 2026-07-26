@@ -1,0 +1,110 @@
+{
+  "uid": "device-health",
+  "title": "Device Health",
+  "tags": ["devices"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Online Devices",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_device WHERE online = true;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Offline Devices",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "fieldConfig": {"defaults": {"color": {"fixedColor": "red", "mode": "fixed"}}},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_device WHERE online = false;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Total GPU Memory (Online)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COALESCE(SUM(gpu_memory_mb), 0) || ' MB' FROM events_device WHERE online = true;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Assigned Cameras",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [
+        {
+          "rawSql": "SELECT COUNT(*) FROM events_devicecameraassignment WHERE enabled = true;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Device Status",
+      "type": "table",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 4},
+      "targets": [
+        {
+          "rawSql": "SELECT d.name, d.device_id, d.model_type, d.gpu_name, d.status, d.online, d.last_seen, (SELECT COUNT(*) FROM events_devicecameraassignment a WHERE a.device_id = d.id AND a.enabled = true) AS cameras FROM events_device d ORDER BY d.online DESC, d.name;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Devices by Model Type",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 14},
+      "targets": [
+        {
+          "rawSql": "SELECT model_type, COUNT(*) AS count FROM events_device GROUP BY model_type;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Devices by GPU",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 14},
+      "targets": [
+        {
+          "rawSql": "SELECT gpu_name, COUNT(*) AS count FROM events_device WHERE gpu_name != '' GROUP BY gpu_name;",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Devices by Status",
+      "type": "piechart",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 14},
+      "targets": [
+        {
+          "rawSql": "SELECT status, COUNT(*) AS count FROM events_device WHERE online = true GROUP BY status;",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "time": {"from": "now-6h", "to": "now"},
+  "templating": {"list": []}
+}
