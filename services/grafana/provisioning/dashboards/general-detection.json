@@ -26,7 +26,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 8, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(DISTINCT class) FROM events_event WHERE ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(DISTINCT cls) FROM events_event WHERE ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -50,7 +50,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC LIMIT 15;",
+          "rawSql": "SELECT cls, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY cls ORDER BY count DESC LIMIT 15;",
           "format": "table"
         }
       ]

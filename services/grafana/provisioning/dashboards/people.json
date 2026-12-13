@@ -14,7 +14,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FROM events_event WHERE class IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE cls IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -26,7 +26,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 8, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'zone_enter' AND class IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'zone_enter' AND cls IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -38,7 +38,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 16, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'dwell_exceeded' AND class IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'dwell_exceeded' AND cls IN ('person','head') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -50,7 +50,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT date_trunc('minute', ts) AS time, event_type, COUNT(*) AS count FROM events_event WHERE class IN ('person','head') AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, event_type ORDER BY 1;",
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, event_type, COUNT(*) AS count FROM events_event WHERE cls IN ('person','head') AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, event_type ORDER BY 1;",
           "format": "time_series"
         }
       ]
@@ -62,7 +62,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT line_id, direction, COUNT(*) AS count FROM events_event WHERE event_type = 'line_crossing' AND class IN ('person','head') AND ts > NOW() - INTERVAL '24 hours' AND line_id != '' GROUP BY line_id, direction ORDER BY count DESC LIMIT 20;",
+          "rawSql": "SELECT line_id, direction, COUNT(*) AS count FROM events_event WHERE event_type = 'line_crossing' AND cls IN ('person','head') AND ts > NOW() - INTERVAL '24 hours' AND line_id != '' GROUP BY line_id, direction ORDER BY count DESC LIMIT 20;",
           "format": "table"
         }
       ]
@@ -74,7 +74,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
       "targets": [
         {
-          "rawSql": "SELECT date_trunc('minute', ts) AS time, zone_id, COUNT(*) AS count FROM events_event WHERE event_type IN ('zone_enter','zone_exit') AND class IN ('person','head') AND zone_id != '' AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, zone_id ORDER BY 1;",
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, zone_id, COUNT(*) AS count FROM events_event WHERE event_type IN ('zone_enter','zone_exit') AND cls IN ('person','head') AND zone_id != '' AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, zone_id ORDER BY 1;",
           "format": "time_series"
         }
       ]
@@ -86,7 +86,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
       "targets": [
         {
-          "rawSql": "SELECT camera_id, COUNT(*) AS events FROM events_event WHERE class IN ('person','head') AND ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id ORDER BY events DESC;",
+          "rawSql": "SELECT camera_id, COUNT(*) AS events FROM events_event WHERE cls IN ('person','head') AND ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id ORDER BY events DESC;",
           "format": "table"
         }
       ]

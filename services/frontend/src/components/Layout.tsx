@@ -1,6 +1,7 @@
 import { Outlet, NavLink } from 'react-router-dom'
 
 const navItems = [
+  { to: '/overview', label: 'Overview' },
   { to: '/cameras', label: 'Cameras' },
   { to: '/devices', label: 'Devices' },
   { to: '/streams', label: 'Live Streams' },

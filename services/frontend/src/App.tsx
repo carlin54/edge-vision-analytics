@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
+import OverviewPage from './pages/OverviewPage'
 import CamerasPage from './pages/CamerasPage'
 import DevicesPage from './pages/DevicesPage'
 import LiveStreamsPage from './pages/LiveStreamsPage'
@@ -21,7 +22,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
-        <Route index element={<Navigate to="/devices" replace />} />
+        <Route index element={<Navigate to="/overview" replace />} />
+        <Route path="overview" element={<OverviewPage />} />
         <Route path="cameras" element={<CamerasPage />} />
         <Route path="devices" element={<DevicesPage />} />
         <Route path="streams" element={<LiveStreamsPage />} />

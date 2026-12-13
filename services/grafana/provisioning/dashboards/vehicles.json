@@ -14,7 +14,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 0, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -26,7 +26,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 8, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'line_crossing' AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT COUNT(*) FROM events_event WHERE event_type = 'line_crossing' AND cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -38,7 +38,7 @@
       "gridPos": {"h": 4, "w": 8, "x": 16, "y": 0},
       "targets": [
         {
-          "rawSql": "SELECT ROUND(AVG(speed_kmh)::numeric, 1) FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT ROUND(AVG(speed_kmh)::numeric, 1) FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -50,7 +50,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT date_trunc('minute', ts) AS time, class, COUNT(*) AS count FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, class ORDER BY 1;",
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, cls, COUNT(*) AS count FROM events_event WHERE cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' GROUP BY 1, cls ORDER BY 1;",
           "format": "time_series"
         }
       ]
@@ -62,7 +62,7 @@
       "gridPos": {"h": 8, "w": 6, "x": 12, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC;",
+          "rawSql": "SELECT cls, COUNT(*) AS count FROM events_event WHERE cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY cls ORDER BY count DESC;",
           "format": "table"
         }
       ]
@@ -74,7 +74,7 @@
       "gridPos": {"h": 8, "w": 6, "x": 18, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT speed_kmh FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
+          "rawSql": "SELECT speed_kmh FROM events_event WHERE speed_kmh IS NOT NULL AND speed_kmh > 0 AND cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours';",
           "format": "table"
         }
       ]
@@ -86,7 +86,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
       "targets": [
         {
-          "rawSql": "SELECT camera_id, line_id, COUNT(*) AS crossings FROM events_event WHERE event_type = 'line_crossing' AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id, line_id ORDER BY crossings DESC LIMIT 20;",
+          "rawSql": "SELECT camera_id, line_id, COUNT(*) AS crossings FROM events_event WHERE event_type = 'line_crossing' AND cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '24 hours' GROUP BY camera_id, line_id ORDER BY crossings DESC LIMIT 20;",
           "format": "table"
         }
       ]
@@ -98,7 +98,7 @@
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
       "targets": [
         {
-          "rawSql": "SELECT date_trunc('minute', ts) AS time, zone_id, COUNT(*) AS count FROM events_event WHERE event_type IN ('zone_enter','zone_exit') AND class IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' AND zone_id != '' GROUP BY 1, zone_id ORDER BY 1;",
+          "rawSql": "SELECT date_trunc('minute', ts) AS time, zone_id, COUNT(*) AS count FROM events_event WHERE event_type IN ('zone_enter','zone_exit') AND cls IN ('car','truck','bus','motorcycle','bicycle') AND ts > NOW() - INTERVAL '6 hours' AND zone_id != '' GROUP BY 1, zone_id ORDER BY 1;",
           "format": "time_series"
         }
       ]
