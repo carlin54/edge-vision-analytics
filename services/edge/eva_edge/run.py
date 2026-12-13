@@ -102,8 +102,12 @@ def main(argv=None) -> int:
                 continue
             ts = t_start + frame_i / fps if is_file else time.time()
             for etype, track, extra in tracker.update(detector(frame), ts):
-                publisher.publish(to_payload(etype, track, extra, camera_id=args.camera_id,
-                                             device_id=args.device_id, frame_shape=(h, w), model=model_name))
+                payload = to_payload(etype, track, extra, camera_id=args.camera_id, device_id=args.device_id,
+                                     frame_shape=(h, w), model=model_name)
+                if is_file:  # position in the video, for offline evaluation
+                    t_evt = track.first_ts if etype == "object_entered" else track.last_ts
+                    payload["attrs"]["stream_s"] = round(t_evt - t_start, 2)
+                publisher.publish(payload)
                 n_events += 1
             if args.realtime and is_file:
                 lag = (t_start + frame_i / fps) - time.time()
