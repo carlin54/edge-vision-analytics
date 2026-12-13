@@ -1,3 +1,6 @@
-ultralytics==8.2.103
-onnxruntime-gpu==1.18.1
-
+ultralytics>=8.3,<9
+onnx>=1.16
+onnxslim>=0.1.30
+onnxruntime>=1.18
+pillow>=10
+pytest>=8
