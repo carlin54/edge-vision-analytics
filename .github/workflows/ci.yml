@@ -1,0 +1,80 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: django
+            dir: services/django
+            install: pip install -r requirements.txt pytest pytest-django
+          - suite: edge
+            dir: services/edge
+            install: pip install -r requirements.txt pytest
+          - suite: training
+            dir: training
+            install: pip install pytest
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: ${{ matrix.install }}
+      - run: python -m pytest -q
+      - if: matrix.suite == 'django'
+        name: Migrations are in sync with models
+        run: DJANGO_SETTINGS_MODULE=analytics.settings_test python manage.py makemigrations --check --dry-run
+
+  frontend:
+    name: Frontend typecheck + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: services/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  sit:
+    name: SIT (${{ matrix.tier }})
+    needs: [unit, frontend]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [integration, e2e, visual, a11y, perf]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tier
+        run: ./tests/run-sit.sh --tier ${{ matrix.tier }}
+        env:
+          PERF_THRESHOLD_MULTIPLIER: "3"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sit-${{ matrix.tier }}
+          path: |
+            test-results/
+            tests/visual/diffs/

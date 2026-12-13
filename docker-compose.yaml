@@ -218,7 +218,7 @@ services:
       - --stride=2
     volumes:
       - ./models:/models:ro
-      - ./data/media:/media:ro
+      - ./media:/media:ro
     depends_on:
       rabbitmq:
         condition: service_healthy

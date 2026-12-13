@@ -1,0 +1,50 @@
+[
+ {
+  "image_id": "8af027813d4db203",
+  "class": "rabbit"
+ },
+ {
+  "image_id": "8afdc0c3524baf1c",
+  "class": "car"
+ },
+ {
+  "image_id": "626a1ed343d2067d",
+  "class": "cat"
+ },
+ {
+  "image_id": "e5f297f1a564bb87",
+  "class": "dog"
+ },
+ {
+  "image_id": "d19ef92a602ff0b3",
+  "class": "rabbit"
+ },
+ {
+  "image_id": "8d90ab69024b2cc7",
+  "class": "car"
+ },
+ {
+  "image_id": "19c4a0cc64449c25",
+  "class": "cat"
+ },
+ {
+  "image_id": "dbf92ba7dc064d1b",
+  "class": "dog"
+ },
+ {
+  "image_id": "9d6d14f8658c1c67",
+  "class": "rabbit"
+ },
+ {
+  "image_id": "4912d11081cc976f",
+  "class": "car"
+ },
+ {
+  "image_id": "1789e596514349f6",
+  "class": "cat"
+ },
+ {
+  "image_id": "f7d863815afb2ec8",
+  "class": "dog"
+ }
+]
