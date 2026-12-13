@@ -61,6 +61,9 @@ def main(argv=None) -> int:
     publisher = (AmqpPublisher(args.amqp_url) if args.amqp_url
                  else JsonlPublisher(args.jsonl) if args.jsonl else StdoutPublisher())
     model_name = args.model.replace("\\", "/").rsplit("/", 1)[-1]
+    # Tracker ids are prefixed with a per-process run id so a restarted node
+    # never reuses an id (which the dashboard would merge into one object).
+    run_id = format(int(time.time()) % 1_000_000, "x")
 
     stop = False
 
@@ -74,6 +77,7 @@ def main(argv=None) -> int:
     source = int(args.source) if args.source.isdigit() else args.source
     is_file = isinstance(source, str) and not source.startswith(("rtsp://", "http://", "https://"))
     n_events = 0
+    next_track_id = 1  # carried across file loops so each pass counts as new objects
     while not stop:
         cap = cv2.VideoCapture(source)
         if not cap.isOpened():
@@ -97,13 +101,13 @@ def main(argv=None) -> int:
                     line = ((ax * w, ay * h), (bx * w, by * h))
                 # Tracker thresholds are in model-frames, so scale by stride.
                 tracker = IouTracker(TrackerConfig(line=line, max_missed=max(3, 15 // args.stride),
-                                                   min_hits=3 if args.stride == 1 else 2))
+                                                   min_hits=3 if args.stride == 1 else 2), next_id=next_track_id)
             if frame_i % args.stride:
                 continue
             ts = t_start + frame_i / fps if is_file else time.time()
             for etype, track, extra in tracker.update(detector(frame), ts):
                 payload = to_payload(etype, track, extra, camera_id=args.camera_id, device_id=args.device_id,
-                                     frame_shape=(h, w), model=model_name)
+                                     frame_shape=(h, w), model=model_name, run_id=run_id)
                 if is_file:  # position in the video, for offline evaluation
                     t_evt = track.first_ts if etype == "object_entered" else track.last_ts
                     payload["attrs"]["stream_s"] = round(t_evt - t_start, 2)
@@ -116,9 +120,12 @@ def main(argv=None) -> int:
         if tracker:
             for etype, track, extra in tracker.flush():
                 publisher.publish(to_payload(etype, track, extra, camera_id=args.camera_id,
-                                             device_id=args.device_id, frame_shape=shape, model=model_name))
+                                             device_id=args.device_id, frame_shape=shape, model=model_name,
+                                             run_id=run_id))
                 n_events += 1
         cap.release()
+        if tracker:
+            next_track_id = tracker.next_id
         if not (args.loop and is_file):
             break
     publisher.close()

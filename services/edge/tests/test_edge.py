@@ -138,3 +138,11 @@ def test_parse_line_validates():
     import argparse
     with pytest.raises(argparse.ArgumentTypeError):
         parse_line("1,2,3")
+
+
+def test_payload_tracker_id_includes_run_id():
+    tr = IouTracker(TrackerConfig(min_hits=1), next_id=41)
+    (_, track, extra), = tr.update([det("dog", 10)], 0.0)
+    p = to_payload("object_entered", track, extra, camera_id="yard", device_id="d", frame_shape=(100, 100),
+                   run_id="abc")
+    assert p["tracker_id"] == "yard-abc-41"

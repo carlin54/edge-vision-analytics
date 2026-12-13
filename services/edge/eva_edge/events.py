@@ -8,7 +8,7 @@ from .tracker import Track
 
 
 def to_payload(event_type: str, track: Track, extra: dict, *, camera_id: str, device_id: str,
-               frame_shape: Tuple[int, int], model: str = "") -> dict:
+               frame_shape: Tuple[int, int], model: str = "", run_id: str = "") -> dict:
     h, w = frame_shape
     x1, y1, x2, y2 = track.box
     payload = {
@@ -17,7 +17,7 @@ def to_payload(event_type: str, track: Track, extra: dict, *, camera_id: str, de
         "event_type": event_type,
         "class": track.cls,
         # Unique per camera *and* run so restarts never merge distinct animals.
-        "tracker_id": f"{camera_id}-{track.track_id}",
+        "tracker_id": f"{camera_id}-{run_id}-{track.track_id}" if run_id else f"{camera_id}-{track.track_id}",
         "score": round(track.best_score, 3),
         "ts": datetime.fromtimestamp(track.last_ts if event_type != "object_entered" else track.first_ts,
                                      tz=timezone.utc).isoformat(),

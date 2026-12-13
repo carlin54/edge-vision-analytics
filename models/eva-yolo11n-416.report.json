@@ -1,0 +1,167 @@
+{
+  "run": "oi4-yolo11n-416",
+  "base_weights": "yolo11n.pt",
+  "epochs_requested": 30,
+  "imgsz": 416,
+  "batch": 16,
+  "device": "cpu",
+  "train_minutes": 125.2,
+  "classes": [
+    "rabbit",
+    "car",
+    "cat",
+    "dog"
+  ],
+  "val": {
+    "precision": 0.905,
+    "recall": 0.8092,
+    "mAP50": 0.8897,
+    "mAP50_95": 0.7319,
+    "per_class": {
+      "rabbit": {
+        "precision": 0.9085,
+        "recall": 0.8841,
+        "mAP50": 0.9256,
+        "mAP50_95": 0.7352
+      },
+      "car": {
+        "precision": 0.9002,
+        "recall": 0.6826,
+        "mAP50": 0.8107,
+        "mAP50_95": 0.6388
+      },
+      "cat": {
+        "precision": 0.9065,
+        "recall": 0.8123,
+        "mAP50": 0.9152,
+        "mAP50_95": 0.792
+      },
+      "dog": {
+        "precision": 0.905,
+        "recall": 0.8579,
+        "mAP50": 0.9074,
+        "mAP50_95": 0.7616
+      }
+    }
+  },
+  "test": {
+    "precision": 0.8795,
+    "recall": 0.8227,
+    "mAP50": 0.8883,
+    "mAP50_95": 0.7317,
+    "per_class": {
+      "rabbit": {
+        "precision": 0.912,
+        "recall": 0.8793,
+        "mAP50": 0.93,
+        "mAP50_95": 0.7554
+      },
+      "car": {
+        "precision": 0.87,
+        "recall": 0.6888,
+        "mAP50": 0.7896,
+        "mAP50_95": 0.6184
+      },
+      "cat": {
+        "precision": 0.8773,
+        "recall": 0.8559,
+        "mAP50": 0.9112,
+        "mAP50_95": 0.7746
+      },
+      "dog": {
+        "precision": 0.8589,
+        "recall": 0.8667,
+        "mAP50": 0.9222,
+        "mAP50_95": 0.7785
+      }
+    }
+  },
+  "onnx": {
+    "path": "models/eva-yolo11n-416.onnx",
+    "size_mb": 10.57,
+    "cpu_latency": {
+      "median_ms": 26.18,
+      "p90_ms": 44.24,
+      "runs": 50,
+      "cpu": "x86_64"
+    }
+  },
+  "dataset": {
+    "source": "Open Images V7 (boxes from V6/V5 CSVs)",
+    "classes": [
+      "rabbit",
+      "car",
+      "cat",
+      "dog"
+    ],
+    "seed": 0,
+    "allow_depictions": false,
+    "max_side": 640,
+    "splits": {
+      "val": {
+        "images": 512,
+        "per_class": {
+          "rabbit": {
+            "images": 63,
+            "boxes": 69
+          },
+          "car": {
+            "images": 150,
+            "boxes": 251
+          },
+          "cat": {
+            "images": 151,
+            "boxes": 167
+          },
+          "dog": {
+            "images": 151,
+            "boxes": 183
+          }
+        }
+      },
+      "test": {
+        "images": 594,
+        "per_class": {
+          "rabbit": {
+            "images": 150,
+            "boxes": 174
+          },
+          "car": {
+            "images": 150,
+            "boxes": 311
+          },
+          "cat": {
+            "images": 150,
+            "boxes": 167
+          },
+          "dog": {
+            "images": 151,
+            "boxes": 180
+          }
+        }
+      },
+      "train": {
+        "images": 3150,
+        "per_class": {
+          "rabbit": {
+            "images": 793,
+            "boxes": 999
+          },
+          "car": {
+            "images": 800,
+            "boxes": 2157
+          },
+          "cat": {
+            "images": 807,
+            "boxes": 935
+          },
+          "dog": {
+            "images": 804,
+            "boxes": 1088
+          }
+        }
+      }
+    }
+  },
+  "hardware": "Cloud VM, 4 vCPU, no GPU (training and latency benchmark)"
+}

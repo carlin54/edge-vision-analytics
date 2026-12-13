@@ -10,7 +10,7 @@ and a Django + React console turns them into a live dashboard.
 <!-- RESULTS:START -->
 | | |
 |---|---|
-| **Model** | YOLO11n fine-tuned at 416 px; test-split results are pending (see [Results](#results)) |
+| **Model** | YOLO11n at 416 px: **0.888 mAP@50** / 0.732 mAP@50-95 on 594 held-out Open Images test images, 26 ms/frame on CPU |
 | **Runs on** | Any CPU (ONNX Runtime, no torch); DeepStream/Triton path for NVIDIA GPUs |
 | **Stack** | Python, Django REST + Channels, RabbitMQ, Postgres, Redis, React + TypeScript, Docker |
 | **Tests** | 51 unit tests and 79 SIT tests across integration, e2e, visual, a11y and perf, in CI |
@@ -79,8 +79,28 @@ More detail in [docs/architecture.md](docs/architecture.md).
 ## Results
 
 <!-- MODEL-RESULTS:START -->
-Training is in progress; this section is filled from `report.json` when the
-run finishes.
+### Shipped model: `models/eva-yolo11n-416.onnx`
+
+YOLO11n fine-tuned from COCO weights. Trained for 30 epochs at 416 px on 3,150 Open Images train images (about 800 per class) using a 4-vCPU cloud VM with **no GPU** (125 min). Evaluated on **594 held-out Open Images test images**, which were never seen in training and never used for model selection.
+
+| Class | Precision | Recall | mAP@50 | mAP@50-95 |
+|---|---|---|---|---|
+| rabbit | 0.912 | 0.879 | 0.930 | 0.755 |
+| car | 0.870 | 0.689 | 0.790 | 0.618 |
+| cat | 0.877 | 0.856 | 0.911 | 0.775 |
+| dog | 0.859 | 0.867 | 0.922 | 0.778 |
+| **all** | **0.879** | **0.823** | **0.888** | **0.732** |
+
+* **Speed:** 26 ms median per frame (p90 44 ms) with ONNX Runtime on the same 4-vCPU VM. Model size is 10.6 MB.
+* **End to end:** the edge node on `media/demo.mp4` reported the right class for **12 of 12** shots, with 0 extra objects (`training/eval_demo_clip.py`).
+* **Validation split** (used for early stopping): mAP@50 0.890, mAP@50-95 0.732.
+* Full numbers are in [`models/eva-yolo11n-416.report.json`](models/eva-yolo11n-416.report.json). Training curves and the confusion matrix are in [training/README.md](training/README.md#results).
+
+**How to read these numbers.** Open Images photos are mostly well-lit, well-framed and taken at eye level. Expect noticeably lower accuracy on high-angle, low-resolution or night-IR security footage until the model is fine-tuned on frames from those cameras (see [training](training/README.md#improving-the-model-for-your-cameras)). **Car recall is the weak spot (0.69).** Test images often have many small, distant or partly hidden cars, which a nano model at 416 px misses. The 12-shot demo clip uses one clear subject per shot. It shows the pipeline works end to end; it is not a benchmark.
+
+<!-- GPU-RESULTS -->
+
+![Live demo: the shipped model on media/demo.mp4](docs/images/demo-live.png)
 <!-- MODEL-RESULTS:END -->
 
 ## Repository layout

@@ -20,6 +20,28 @@ The outputs land in `runs/<name>/`: `weights/best.pt`, `weights/best.onnx`,
 Ultralytics plots (`results.png`, `confusion_matrix_normalized.png`, PR
 curves).
 
+## Results
+
+The shipped model is `models/eva-yolo11n-416.onnx`, made with `make data && make train`:
+
+* Hardware: 4-vCPU cloud VM, no GPU. Training took 125 min.
+* Test split (594 images, never seen): **mAP@50 0.888, mAP@50-95 0.732**, precision 0.880, recall 0.823.
+* Per class (mAP@50): rabbit 0.930, dog 0.922, cat 0.911, car 0.790.
+
+Car is weakest because Open Images car photos often contain many small,
+distant or partly hidden vehicles. More resolution (`--imgsz 640`) or a
+larger model helps most here; that is what the GPU run is for.
+
+![Training curves](../docs/images/training/yolo11n-416-results.png)
+
+![Normalised confusion matrix (validation)](../docs/images/training/yolo11n-416-confusion.png)
+
+Example validation predictions:
+
+![Validation predictions](../docs/images/training/yolo11n-416-val-predictions.jpg)
+
+<!-- GPU-RESULTS -->
+
 ## Why these choices
 
 | Decision | Why |
