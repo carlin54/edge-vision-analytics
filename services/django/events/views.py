@@ -49,6 +49,8 @@ from .serializers import (
     TrainingJobCreateSerializer,
     TrainingJobSerializer,
 )
+from . import detection_analytics
+from .ingest import evaluate_alerts, persist_event, relay_event
 from .services import build_config_payload, publish_config
 
 logger = logging.getLogger(__name__)
@@ -222,6 +224,33 @@ class EventViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(camera_id=camera_id)
         stats = qs.values("event_type").annotate(count=Count("id"))
         return Response(list(stats))
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        """Totals, per-class, per-camera and hour-of-day breakdown for a window."""
+        try:
+            window = detection_analytics.parse_window(request.query_params)
+        except detection_analytics.WindowError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(detection_analytics.summary(window, request.query_params))
+
+    @action(detail=False, methods=["get"])
+    def timeseries(self, request):
+        """Distinct objects per time bucket per class, zero-filled."""
+        try:
+            window = detection_analytics.parse_window(request.query_params)
+        except detection_analytics.WindowError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(detection_analytics.timeseries(window, request.query_params))
+
+    @action(detail=False, methods=["get"])
+    def facets(self, request):
+        """Distinct cameras and classes seen, for filter dropdowns."""
+        qs = Event.objects.all()
+        return Response({
+            "cameras": sorted(c for c in qs.values_list("camera_id", flat=True).distinct() if c),
+            "classes": sorted(c for c in qs.values_list("cls", flat=True).distinct() if c),
+        })
 
 
 class FrameCaptureViewSet(viewsets.ReadOnlyModelViewSet):
@@ -666,3 +695,49 @@ def get_base_model_metadata(name):
         "peoplenet": {"input_dims": [3, 544, 960], "num_classes": 3},
     }
     return known.get(name, {"input_dims": [3, 640, 640], "num_classes": 80})
+
+
+# ─── Test-only endpoints (EVA_TEST_MODE=1) ──────────────────────────────────
+
+
+def _test_mode_guard():
+    if not settings.EVA_TEST_MODE:
+        return Response({"error": "test endpoints disabled"}, status=status.HTTP_404_NOT_FOUND)
+    return None
+
+
+@api_view(["DELETE"])
+def test_reset(request):
+    """Wipe events and alert state so each test module starts clean."""
+    if (resp := _test_mode_guard()) is not None:
+        return resp
+    AlertTrigger.objects.all().delete()
+    AlertRule.objects.all().delete()
+    Event.objects.all().delete()
+    return Response({"status": "reset"})
+
+
+@api_view(["POST"])
+def test_seed(request):
+    """Insert demo events. Body: {"end": ISO, "hours": 24, "seed": 7}."""
+    if (resp := _test_mode_guard()) is not None:
+        return resp
+    from django.utils.dateparse import parse_datetime
+    from events.management.commands.seed_demo_events import seed
+
+    end = parse_datetime(request.data.get("end", "")) if request.data.get("end") else timezone.now()
+    if end is None:
+        return Response({"error": "end must be ISO-8601"}, status=status.HTTP_400_BAD_REQUEST)
+    n = seed(end, float(request.data.get("hours", 24)), int(request.data.get("seed", 7)))
+    return Response({"inserted": n, "end": end.isoformat()})
+
+
+@api_view(["POST"])
+def test_ingest(request):
+    """Push one event through the same path the RabbitMQ consumer uses."""
+    if (resp := _test_mode_guard()) is not None:
+        return resp
+    event = persist_event(request.data)
+    relay_event(request.data)
+    fired = evaluate_alerts(event)
+    return Response({"id": event.id, "alerts_fired": [r.id for r in fired]}, status=status.HTTP_201_CREATED)
