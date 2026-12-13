@@ -65,7 +65,7 @@ You need:
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| F1 | In `training/`: make a virtual environment, `pip install -r requirements.txt`, `make test` | 9 tests pass | |
+| F1 | In `training/`: make a virtual environment, `pip install -r requirements.txt`, `make test` | 11 tests pass | |
 | F2 | `make data` | Finishes in a few minutes. `data/oi4/dataset_card.json` lists about 800 train images per class, and 512 val and 594 test images in all | |
 | F3 | `make train` | Ends with `runs/oi4-yolo11n-416/report.json` and `weights/best.onnx`. Test mAP@50 is within 0.02 of the README's 0.888 | |
 | F4 | Run C1 and C2 with the new `best.onnx` | At least 11 of 12 shots detected | |

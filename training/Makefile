@@ -19,7 +19,7 @@ train:
 
 train-gpu: data-gpu
 	$(PYTHON) train.py --data $(DATA_GPU)/data.yaml --model yolo11s.pt --epochs 100 --imgsz 640 \
-		--batch 32 --device 0 --workers 8 --patience 20 --name oi4-yolo11s-640
+		--batch 32 --device 0 --workers 4 --patience 20 --name oi4-yolo11s-640
 
 clip:
 	curl -sSfo data/test-images.csv https://storage.googleapis.com/openimages/2018_04/test/test-images-with-rotation.csv

@@ -18,10 +18,10 @@ live dashboard. Everything runs in Docker; a GPU is not needed.
 <!-- RESULTS:START -->
 | | |
 |---|---|
-| **Model** | YOLO11n at 416 px: **0.888 mAP@50** / 0.732 mAP@50-95 on 594 held-out Open Images test images, 26 ms per frame on a CPU |
+| **Model** | Shipped: YOLO11n at 416 px, **0.888 mAP@50** / 0.732 mAP@50-95 on 594 held-out Open Images test images, 26 ms per frame on a CPU. GPU reference: YOLO11s at 640 px, **0.940** / 0.805 |
 | **Runs on** | Any CPU (ONNX Runtime, no PyTorch). A DeepStream/Triton path for NVIDIA GPUs is started but [not finished](docs/known-issues.md#the-deepstream-node-publishes-no-detection-events) |
 | **Stack** | Python, Django REST + Channels, RabbitMQ, Postgres, Redis, React + TypeScript, Docker |
-| **Tests** | 52 unit tests and 81 system tests (integration, e2e, visual, accessibility, performance), all in CI |
+| **Tests** | 54 unit tests and 81 system tests (integration, e2e, visual, accessibility, performance), all in CI |
 <!-- RESULTS:END -->
 
 ## Contents
@@ -496,7 +496,7 @@ memory=24GB
 
 then run `wsl --shutdown` from Windows and reopen WSL.
 
-Run `make test` to check the dataset code (9 tests, under a second).
+Run `make test` to check the dataset and report code (11 tests, under a second).
 
 </details>
 
@@ -557,15 +557,30 @@ make train-gpu     # downloads ~2,500 images per class, then YOLO11s at 640 px f
 
 This uses about 8,200 training images, a model about 3 times larger, and full 640 px input. It
 stops early if validation mAP doesn't improve for 20 epochs. On an RTX 3080 an epoch takes
-about 95 seconds, so about 2.5 hours in all. If the machine is short of memory, lower the
-data-loader workers: `make train-gpu` passes `--workers 8`; run `train.py` directly with
-`--workers 4` instead.
+about 95 seconds, so about 2.5 hours in all with 4 data-loader workers. If the machine is short of memory, run
+`train.py` directly with fewer `--workers`: slower, but it finishes.
 
-To resume an interrupted run from its last checkpoint:
+To carry on after an interruption (a crash, a power cut, running out of memory), run the same
+`train.py` command with `--resume` added. It continues from `weights/last.pt`, and the training
+time in `report.json` adds up every part of the run.
 
-```bash
-yolo detect train resume model=runs/oi4-yolo11s-640/weights/last.pt
-```
+**What this gave on an RTX 3080** (Windows, WSL 2 with a 16 GB memory cap):
+
+- 8,186 training images. All 100 epochs ran (early stopping never triggered), using about 7.6 GB of GPU memory.
+- **264 minutes** of training. It took about 6 hours on the clock, because other heavy jobs in WSL kept running it out of memory: it was stopped and resumed 12 times, with 1 data-loader worker instead of 4.
+- Test split (594 images): **mAP@50 0.940, mAP@50-95 0.805**, precision 0.951, recall 0.879. Car recall went from 0.69 to 0.79.
+
+| Class (test) | Precision | Recall | mAP@50 | mAP@50-95 |
+|---|---|---|---|---|
+| rabbit | 0.985 | 0.879 | 0.956 | 0.818 |
+| car | 0.905 | 0.788 | 0.877 | 0.708 |
+| cat | 0.964 | 0.910 | 0.965 | 0.847 |
+| dog | 0.949 | 0.939 | 0.963 | 0.848 |
+| **all** | **0.951** | **0.879** | **0.940** | **0.805** |
+
+The full numbers are in [`models/eva-yolo11s-640.report.json`](models/eva-yolo11s-640.report.json).
+See [Model results](#model-results) for how it compares with the shipped model, and why it isn't
+the one shipped.
 
 <!-- GPU-RESULTS -->
 
@@ -681,6 +696,36 @@ that the pipeline works end to end, and is not a benchmark.
 
 </details>
 
+<details open>
+<summary>The GPU reference model, and why it isn't the one shipped</summary>
+
+YOLO11s at 640 px, trained on an RTX 3080 ([Example 2](#training-a-model)). Both models are
+tested on the same 594 held-out images.
+
+| | Shipped: YOLO11n, 416 px | GPU reference: YOLO11s, 640 px |
+|---|---|---|
+| Training images | 3,150 | 8,186 |
+| Trained on | 4-vCPU cloud VM, 125 min | RTX 3080, 264 min |
+| Test mAP@50 | 0.888 | **0.940** |
+| Test mAP@50-95 | 0.732 | **0.805** |
+| Car recall | 0.689 | **0.788** |
+| Model file | **10.6 MB** | 37.9 MB |
+| Compute per frame | **1x** | about 8x |
+| CPU time per frame | **26 ms** (idle 4-vCPU VM) | 236 ms (desktop CPU, busy with other builds) |
+
+The GPU model is clearly more accurate, most of all on cars: more pixels per car and more
+training data. But it needs about 8 times the compute per frame (21.5 GFLOPs at 640 px, against
+about 2.7 for YOLO11n at 416 px), which puts it out of real-time reach on the small CPUs this
+edge node targets. The two CPU timings above come from different machines under different load,
+so they show the order of magnitude, not an exact ratio.
+
+So the shipped model stays YOLO11n. Use the GPU model where an NVIDIA GPU runs inference (the
+DeepStream/Triton path, once its event publishing is written), or on a CPU with `--stride 4` or
+more when accuracy matters more than catching fast movers. Its ONNX file (38 MB) is not in the
+repository, to keep clones small; train it with `make train-gpu`.
+
+</details>
+
 ## How it fits together
 
 <details>
@@ -737,7 +782,7 @@ Design notes, the data model, the API and how it would scale are in
 # Unit tests: no services needed
 (cd services/django && pytest)        # 26 tests: analytics, ingest, alerts
 (cd services/edge && pytest)          # 17 tests: decoding, NMS, tracker, events
-(cd training && pytest)               # 9 tests: Open Images filtering and sampling
+(cd training && pytest)               # 11 tests: Open Images filtering and sampling, training time
 
 # System tests in Docker, exactly as CI runs them
 ./tests/run-sit.sh                    # every tier
@@ -763,10 +808,11 @@ test tier. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 <summary>What the tests cover, and what still needs checking by hand</summary>
 
 - **Tested automatically, on every push:**
-  - 52 unit tests for the analytics, ingest, alert, detector, tracker and dataset code.
+  - 54 unit tests for the analytics, ingest, alert, detector, tracker and dataset code.
   - 81 system tests against the real stack in Docker (Postgres, RabbitMQ, Redis, API, worker, built console): the API on real data, events going through RabbitMQ to the browser, 30 end-to-end browser tests, 7 pixel-compared screenshots, accessibility (axe-core WCAG 2.1 AA, keyboard use, 320 px width) and performance budgets.
 - **Checked by hand (2026-12-13):**
-  - Training and evaluating the shipped model, from a fresh download.
+  - Training and evaluating the shipped model on a CPU, from a fresh download.
+  - Training and evaluating the GPU model on an RTX 3080 under WSL 2, including resuming after interruptions.
   - `docker compose --profile demo up` from clean, with the edge node's detections reaching the dashboard.
   - The edge node on the demo clip: 12 of 12 shots right.
 - **Acceptance test:** [docs/UAT.md](docs/UAT.md) is a step-by-step check, from a clean install to alerts and training.

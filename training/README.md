@@ -12,6 +12,7 @@ pip install -r requirements.txt          # GPU: install CUDA torch first
 make data                                # ~3.2k train images, ~2 min
 make train                               # CPU defaults: yolo11n, 416 px, 30 epochs
 make train-gpu                           # GPU: yolo11s, 640 px, 100 epochs, 2.5k images/class
+python train.py ... --resume             # continue an interrupted run from weights/last.pt
 make test                                # unit tests for the dataset code
 ```
 
@@ -39,6 +40,17 @@ larger model helps most here; that is what the GPU run is for.
 Example validation predictions:
 
 ![Validation predictions](../docs/images/training/yolo11n-416-val-predictions.jpg)
+
+### GPU reference model
+
+`make train-gpu` on an RTX 3080 (WSL 2): YOLO11s at 640 px, 8,186 train images, 100 epochs,
+264 minutes of training.
+
+* Test split (594 images): **mAP@50 0.940, mAP@50-95 0.805**, precision 0.951, recall 0.879.
+* Per class (mAP@50): dog 0.963, cat 0.965, rabbit 0.956, car 0.877. Car recall rose from 0.69 to 0.79.
+* ONNX: 37.9 MB, about 8x the compute of the shipped model per frame. It is not committed; see
+  [why the shipped model stays YOLO11n](../README.md#model-results).
+* Numbers: [`models/eva-yolo11s-640.report.json`](../models/eva-yolo11s-640.report.json).
 
 <!-- GPU-RESULTS -->
 

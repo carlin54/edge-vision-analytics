@@ -7,12 +7,13 @@ and documentation, on top of the original platform code (commit `7164742`).
 
 ### Added
 - **A trained detector for rabbits, cars, cats and dogs.** `models/eva-yolo11n-416.onnx`: YOLO11n fine-tuned on Open Images V7, 0.888 mAP@50 on 594 held-out test images, 26 ms per frame on a CPU. COCO has no rabbits, so Open Images is the data source.
-- **Training pipeline** (`training/`): downloads and filters Open Images, trains, evaluates on val and test, exports ONNX, times it on a CPU and writes `report.json`. `make data`, `make train` and `make train-gpu`.
+- **Training pipeline** (`training/`): downloads and filters Open Images, trains, evaluates on val and test, exports ONNX, times it on a CPU and writes `report.json`. `make data`, `make train` and `make train-gpu`. `--resume` continues an interrupted run, and `--report-only` rebuilds a finished run's report.
+- **A GPU reference model**: YOLO11s at 640 px trained on an RTX 3080, 0.940 mAP@50 on the same test images. Its report is in `models/`; the 38 MB model file is not committed.
 - **CPU edge node** (`services/edge`): ONNX Runtime detector, IoU tracker, enter, exit and line-crossing events, published to RabbitMQ, a file or the screen. Runs in the `demo` compose profile on a bundled demo clip.
 - **Overview dashboard**: key numbers, objects over time, by class, by hour of day, by camera and a live feed. Filters in the URL, so views can be shared. Charts readable by keyboard, with a table view.
 - **Analytics API**: `/api/events/summary/`, `/timeseries/` and `/facets/`, counting distinct tracked objects rather than raw events.
 - `seed_demo_events`: a week of synthetic history for trying the dashboard, labelled as synthetic everywhere.
-- **Tests**: 52 unit tests; 81 system tests in Docker across integration, e2e, visual, accessibility and performance tiers; GitHub Actions CI.
+- **Tests**: 54 unit tests; 81 system tests in Docker across integration, e2e, visual, accessibility and performance tiers; GitHub Actions CI.
 - **Documentation**: the README is now the manual, with generated screenshots and training walkthroughs. Added `docs/DEVELOPING.md`, `docs/UAT.md`, `docs/architecture.md`, `docs/testing.md`, `docs/known-issues.md` and `examples/`.
 
 ### Changed

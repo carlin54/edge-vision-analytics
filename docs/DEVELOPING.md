@@ -55,7 +55,7 @@ cd services/edge && python -m eva_edge.run --model ../../models/eva-yolo11n-416.
 |---|---|---|
 | Django unit | `services/django/events/tests` | Window parsing, summary and timeseries maths, object counting, ingest, alert matching, the test endpoints being off by default |
 | Edge unit | `services/edge/tests` | Letterbox and box scaling, IoU, NMS, decoding YOLO output, class names from ONNX metadata, the tracker's enter, exit and line events, the event JSON |
-| Training unit | `training/tests` | Filtering the Open Images CSVs, dropping group and depiction boxes, per-class sampling, YOLO label lines |
+| Training unit | `training/tests` | Filtering the Open Images CSVs, dropping group and depiction boxes, per-class sampling, YOLO label lines, training time across resumes |
 | SIT integration | `tests/integration` | The API on real Postgres; events through RabbitMQ to the database; bad messages don't block the queue |
 | SIT e2e | `tests/e2e` | The built console in Chromium: navigation, filters, charts, live feed, alerts, empty and error states |
 | SIT visual | `tests/visual` | Pixel comparison of the Overview at three sizes and its main states |

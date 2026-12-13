@@ -103,3 +103,4 @@ def test_sample_per_class_multi_class_images_count_for_both():
 def test_sample_per_class_skips_ineligible():
     images = {"g": ImageRecord("g", [Box("car", 0, 1, 0, 1, group=True)])}
     assert sample_per_class(images, per_class=5) == []
+

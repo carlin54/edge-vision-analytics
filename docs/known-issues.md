@@ -65,7 +65,7 @@ probe means mapping `NvDsObjectMeta` to the same JSON that
 
 ### Model
 
-* Trained on about 3k images (CPU run) or about 10k (GPU run) from Open Images.
+* Trained on about 3k images (CPU run) or about 8k (GPU run) from Open Images.
   That is enough for a credible demo, not a product. Open Images boxes are
   noisy, and rabbits are rare in the official validation split (63 images),
   so rabbit validation numbers have wide error bars. Use the **test** split
