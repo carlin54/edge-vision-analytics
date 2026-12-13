@@ -89,7 +89,9 @@ def main(argv=None) -> int:
     )
     train_minutes = (time.time() - t0) / 60
 
-    run_dir = Path(args.project) / args.name
+    # Ultralytics >= 8.4 nests a relative --project under runs/<task>/, so ask
+    # the trainer where it actually saved instead of guessing.
+    run_dir = Path(model.trainer.save_dir)
     best = run_dir / "weights" / "best.pt"
     trained = YOLO(str(best))
     names = trained.names
@@ -97,8 +99,8 @@ def main(argv=None) -> int:
     val = summarise_val(trained.val(data=args.data, split="val", imgsz=args.imgsz, device=args.device,
                                     plots=False, verbose=False), names)
     test = summarise_val(trained.val(data=args.data, split="test", imgsz=args.imgsz, device=args.device,
-                                     plots=False, verbose=False, project=args.project,
-                                     name=f"{args.name}-test", exist_ok=True), names)
+                                     plots=False, verbose=False, project=str(run_dir.parent),
+                                     name=f"{run_dir.name}-test", exist_ok=True), names)
 
     onnx_path = Path(trained.export(format="onnx", imgsz=args.imgsz, simplify=True, dynamic=False))
     latency = benchmark_onnx(onnx_path, args.imgsz)
