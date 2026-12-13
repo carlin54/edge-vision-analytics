@@ -70,7 +70,7 @@ function SeriesTable({ data }: { data: Timeseries }) {
     .map((b, i) => ({ b, values: data.series.map((s) => s.objects[i]) }))
     .filter((r) => r.values.some((v) => v > 0))
   return (
-    <div className="max-h-64 overflow-auto" data-testid="series-table">
+    <div className="max-h-64 overflow-auto" data-testid="series-table" tabIndex={0} role="region" aria-label="Objects per time bucket, table">
       <table className="w-full text-sm">
         <caption className="sr-only">Objects per time bucket by class</caption>
         <thead className="sticky top-0 bg-white">
@@ -283,6 +283,8 @@ export default function OverviewPage() {
 
       <section className="bg-white rounded shadow p-4" aria-labelledby="cam-title">
         <h2 id="cam-title" className="font-semibold mb-3">By camera</h2>
+        {/* Data tables may scroll sideways on narrow screens (WCAG 1.4.10 exception). */}
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="cam-title">
         <table className="w-full text-sm" data-testid="camera-table">
           <thead>
             <tr className="text-left text-gray-600">
@@ -298,7 +300,7 @@ export default function OverviewPage() {
             {s?.by_camera.map((row) => (
               <tr key={row.camera_id} className="border-t border-gray-100">
                 <th scope="row" className="py-1.5 pr-4 font-normal">
-                  <button type="button" className="underline text-blue-700" onClick={() => setFilters({ camera: row.camera_id })}>
+                  <button type="button" className="underline text-blue-700 min-h-[24px]" onClick={() => setFilters({ camera: row.camera_id })}>
                     {row.camera_id}
                   </button>
                 </th>
@@ -311,6 +313,7 @@ export default function OverviewPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
     </div>
   )

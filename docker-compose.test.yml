@@ -1,0 +1,88 @@
+# System integration test stack. Driven by tests/run-sit.sh; see docs/testing.md.
+# Runs on any machine (no GPU). The API runs with EVA_TEST_MODE=1, which
+# enables /api/test/{reset,seed,ingest}.
+
+x-env: &env
+  DJANGO_SECRET_KEY: sit-not-secret
+  DJANGO_DEBUG: "1"
+  EVA_TEST_MODE: "1"
+  POSTGRES_HOST: postgres
+  POSTGRES_DB: analytics
+  POSTGRES_USER: app
+  POSTGRES_PASSWORD: app
+  RABBITMQ_HOST: rabbitmq
+  REDIS_URL: redis://redis:6379/0
+  LOG_LEVEL: WARNING
+
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: analytics }
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U app"], interval: 2s, timeout: 3s, retries: 30 }
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 5s, timeout: 5s, retries: 30 }
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
+
+  django:
+    build: ./services/django
+    image: ${EVA_DJANGO_IMAGE:-eva-django:sit}
+    command: ["sh", "-c", "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p 8000 analytics.asgi:application"]
+    environment: *env
+    volumes: ["./services/django:/app:ro"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  django-worker:
+    image: ${EVA_DJANGO_IMAGE:-eva-django:sit}
+    command: ["python", "manage.py", "consume_events"]
+    environment: *env
+    volumes: ["./services/django:/app:ro"]
+    restart: on-failure
+    depends_on:
+      django: { condition: service_healthy }
+
+  frontend:
+    image: node:20-bookworm-slim
+    working_dir: /app
+    command: ["sh", "-c", "[ -d node_modules ] || npm ci; npx tsc --noEmit && npx vite build --outDir /tmp/dist && npx vite preview --outDir /tmp/dist --host 0.0.0.0 --port 4173 --strictPort"]
+    environment:
+      VITE_API_URL: http://django:8000
+      VITE_WS_URL: ws://django:8000
+      VITE_LOG_LEVEL: warn
+    volumes: ["./services/frontend:/app"]
+    depends_on:
+      django: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  runner:
+    build: { context: ./tests, dockerfile: Dockerfile.runner }
+    image: ${EVA_RUNNER_IMAGE:-eva-sit-runner:sit}
+    working_dir: /tests
+    environment:
+      API_URL: http://django:8000
+      UI_URL: http://frontend:4173
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672/%2F
+      PERF_THRESHOLD_MULTIPLIER: ${PERF_THRESHOLD_MULTIPLIER:-1}
+    volumes:
+      - ./tests:/tests
+      - ./test-results:/results
+    depends_on:
+      frontend: { condition: service_healthy }
+      django-worker: { condition: service_started }

@@ -9,3 +9,8 @@ dist/
 *.egg-info/
 .pytest_cache/
 .claude/
+test-results/
+tests/visual/diffs/
+services/django/db.sqlite3
+training/runs/
+models/*.pt

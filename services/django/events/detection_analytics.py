@@ -98,7 +98,7 @@ def _split(value: Optional[str]) -> List[str]:
     return [v for v in (value or "").split(",") if v]
 
 
-def filtered_events(window: Window, params) -> "QuerySet[Event]":
+def filtered_events(window: Window, params):
     qs = Event.objects.filter(ts__gte=window.start, ts__lt=window.end)
     if cams := _split(params.get("camera_id")):
         qs = qs.filter(camera_id__in=cams)
