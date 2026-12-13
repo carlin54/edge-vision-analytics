@@ -12,8 +12,7 @@ from playwright.sync_api import Page
 from support import UI_URL, overview_url, reset, seed
 
 AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
-LEGACY = ["cameras", "devices", "streams", "analytics", "captures", "datasets", "training", "models", "alerts",
-          "settings"]
+LEGACY = ["cameras", "devices", "streams", "analytics", "captures", "datasets", "training", "models", "settings"]
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -44,6 +43,13 @@ def test_overview_has_no_serious_violations(page: Page, params):
 def test_overview_table_view_has_no_serious_violations(page: Page):
     page.goto(overview_url(), wait_until="networkidle")
     page.get_by_test_id("toggle-table").click()
+    v = serious(page)
+    assert not v, describe(v)
+
+
+def test_alerts_page_with_form_has_no_serious_violations(page: Page):
+    page.goto(f"{UI_URL}/alerts", wait_until="networkidle")
+    page.get_by_test_id("alert-new").click()
     v = serious(page)
     assert not v, describe(v)
 

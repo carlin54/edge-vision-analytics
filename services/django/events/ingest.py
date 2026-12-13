@@ -86,6 +86,7 @@ def evaluate_alerts(event: Event) -> list:
         if layer is not None:
             async_to_sync(layer.group_send)("alerts", {"type": "alert.triggered", "data": {
                 "rule_id": rule.id, "rule_name": rule.name, "event_id": event.id, "count": count,
+                "event_type": event.event_type, "camera_id": event.camera_id, "class": event.cls,
                 "triggered_at": timezone.now().isoformat(),
             }})
     return fired

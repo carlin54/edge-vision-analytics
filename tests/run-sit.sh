@@ -2,7 +2,7 @@
 # System integration test runner.
 #   ./tests/run-sit.sh                      all tiers
 #   ./tests/run-sit.sh --tier e2e           one tier: integration | e2e | visual | a11y | perf
-#   ./tests/run-sit.sh --tier docs          regenerate docs/images (user-guide screenshots)
+#   ./tests/run-sit.sh --tier docs          regenerate docs/images/manual (README screenshots)
 #   ./tests/run-sit.sh --keep               leave the stack running afterwards
 #   ./tests/run-sit.sh --tier visual -- --update-baselines   extra args go to pytest
 set -euo pipefail
@@ -49,7 +49,7 @@ STATUS=0
 for t in "${TIERS[@]}"; do
   echo "=== Tier: $t ==="
   if [[ "$t" == docs ]]; then
-    # Regenerates the user-guide screenshots into docs/images.
+    # Regenerates the README manual screenshots into docs/images/manual.
     "${COMPOSE[@]}" run --rm -v "$ROOT/docs/images:/docs-images" runner python capture_screenshots.py || STATUS=1
     continue
   fi

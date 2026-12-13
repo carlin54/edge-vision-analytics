@@ -51,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+RECONNECT_S = 2.0
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -77,12 +80,18 @@ def main(argv=None) -> int:
     source = int(args.source) if args.source.isdigit() else args.source
     is_file = isinstance(source, str) and not source.startswith(("rtsp://", "http://", "https://"))
     n_events = 0
+    n_opens = 0
     next_track_id = 1  # carried across file loops so each pass counts as new objects
     while not stop:
         cap = cv2.VideoCapture(source)
         if not cap.isOpened():
-            log.error("Cannot open source %s", args.source)
-            return 2
+            if n_opens == 0:
+                log.error("Cannot open source %s", args.source)
+                return 2
+            log.warning("Cannot reopen %s; retrying in %.0f s", args.source, RECONNECT_S)
+            time.sleep(RECONNECT_S)
+            continue
+        n_opens += 1
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
         line = None
         tracker = None
@@ -126,8 +135,11 @@ def main(argv=None) -> int:
         cap.release()
         if tracker:
             next_track_id = tracker.next_id
-        if not (args.loop and is_file):
+        if stop or (is_file and not args.loop):
             break
+        if not is_file:  # a camera or stream dropped: reconnect rather than exit
+            log.warning("Stream %s ended; reconnecting in %.0f s", args.source, RECONNECT_S)
+            time.sleep(RECONNECT_S)
     publisher.close()
     log.info("Published %d events", n_events)
     return 0

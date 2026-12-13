@@ -18,6 +18,9 @@ unfinished.
 | `useWebSocket` reconnected after unmount, and reopened on every render when given an inline callback | Leaked sockets and reconnect storms when moving between pages | Rewritten with a disposal flag and a callback ref |
 | The `init-dev-data` service only ran `migrate`, never `init_dev_data` | Dev seed data was never created | Runs both |
 | The env block was copied six times in `docker-compose.yaml` | Config drift waiting to happen | YAML anchors |
+| The Alerts form only offered zone and dwell event types, which no edge node sends | No alert created in the console could ever fire | The form offers *Object entered*, *Object exited* and *Line crossing*, plus a class list. Covered by an e2e test |
+| The Alerts page read `results` from the trigger-history endpoint, which returns a plain list | Trigger history always said "No triggers yet" | Reads the list. Covered by an e2e test |
+| The edge node exited when a camera stream dropped | One network blip stopped a camera until someone restarted it | Reconnects every 2 s |
 | No tests or CI of any kind | — | Unit tests (Django, edge, training), five SIT tiers, GitHub Actions |
 
 ## Still open
@@ -55,6 +58,8 @@ probe means mapping `NvDsObjectMeta` to the same JSON that
 * Hour-of-day and bucket labels are UTC only. There is no per-site time zone.
 * The summary endpoint does N+1 aggregates (per class and per camera); see the
   scaling notes in [architecture](architecture.md).
+* Alert rules have no cool-down. Once a rule's threshold is reached, every
+  further matching event in the window fires it again.
 * Demo data (`seed_demo_events`) is synthetic. It is labelled as such in the
   docs and is only for demos and tests.
 
@@ -73,5 +78,6 @@ probe means mapping `NvDsObjectMeta` to the same JSON that
 ### UI
 
 * The legacy pages (Cameras, Devices, Training and so on) have navigation and
-  axe coverage but no behavioural e2e tests.
+  axe coverage but no behavioural e2e tests. Alerts is the exception: it was
+  fixed and is now covered.
 * No dark mode.

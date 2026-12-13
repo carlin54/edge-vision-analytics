@@ -64,18 +64,12 @@ Example validation predictions:
 | `make_demo_clip.py` | Builds `media/demo.mp4` from test-split photos, with attribution. |
 | `prepare_dataset.py` | The older manifest-based splitter, used for frames captured from your own cameras. |
 
-## Improving the model for your cameras
+## Walkthroughs
 
-Open Images is mostly daylight, eye-level photography. Security cameras are
-often high-angle, low-resolution and infrared at night. The platform has the
-pieces to close that gap:
-
-1. Turn on capture for a device (**Devices** page). Low-confidence tracks are
-   saved as frames under **Captures**.
-2. Route captures into a dataset (**Datasets & Annotation**) and correct the
-   boxes.
-3. Add that dataset's export to `data.yaml` and fine-tune from your current
-   `best.pt` for 20 to 30 epochs.
+Step-by-step examples, with real output, are in the main README under
+[Training a model](../README.md#training-a-model): reproducing the shipped model on a CPU, the
+larger GPU model, a five-minute smoke test, fine-tuning on your own cameras, and putting a new
+model into use.
 
 ## Licences
 

@@ -1,0 +1,11 @@
+{
+  "name": "Rabbits in the veg patch",
+  "event_type": "object_entered",
+  "condition": {
+    "class": "rabbit",
+    "camera_id": "garden",
+    "threshold_count": 2,
+    "window_seconds": 600
+  },
+  "enabled": true
+}
