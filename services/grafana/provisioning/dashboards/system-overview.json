@@ -89,7 +89,7 @@
       "gridPos": {"h": 8, "w": 6, "x": 18, "y": 4},
       "targets": [
         {
-          "rawSql": "SELECT class, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY class ORDER BY count DESC;",
+          "rawSql": "SELECT cls, COUNT(*) AS count FROM events_event WHERE ts > NOW() - INTERVAL '24 hours' GROUP BY cls ORDER BY count DESC;",
           "format": "table"
         }
       ]

@@ -1,3 +1,35 @@
+# Default `docker compose up` runs the full stack on any machine (no GPU):
+# Postgres, RabbitMQ, Redis, Django API + workers, React UI, Grafana.
+#   --profile demo   adds the CPU edge node (ONNX model on a looping demo clip)
+#   --profile gpu    adds Triton (needs an NVIDIA GPU)
+#   --profile dev    DeepStream dev node, RTSP relay/streamer (NVIDIA GPU + DeepStream)
+
+x-django-env: &django-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+  POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-analytics}
+  POSTGRES_USER: ${POSTGRES_USER:-app}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+  RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+  RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+  RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+x-django-deps: &django-deps
+  postgres:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
 services:
   postgres:
     image: postgres:16
@@ -45,7 +77,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-admin}
       GF_AUTH_ANONYMOUS_ENABLED: ${GF_AUTH_ANONYMOUS_ENABLED:-true}
-      GF_AUTH_ANONYMOUS_ORG_ROLE: ${GF_AUTH_ANONYMOUS_ORG_ROLE:-Admin}
+      GF_AUTH_ANONYMOUS_ORG_ROLE: ${GF_AUTH_ANONYMOUS_ORG_ROLE:-Viewer}
       GF_SECURITY_ALLOW_EMBEDDING: ${GF_SECURITY_ALLOW_EMBEDDING:-true}
     ports:
       - "3000:3000"
@@ -56,36 +88,28 @@ services:
       postgres:
         condition: service_healthy
 
+  # Applies migrations once before the API and workers start (previously only
+  # the dev-profile init job migrated, so a plain `up` served 500s).
+  migrate:
+    build: ./services/django
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    environment: *django-env
+    volumes:
+      - ./services/django:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   django:
     build: ./services/django
     command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "analytics.asgi:application"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - ./services/django:/app
       - ./data:/data
     ports:
       - "8080:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"]
       interval: 10s
@@ -95,148 +119,48 @@ services:
   django-worker:
     build: ./services/django
     command: ["python", "manage.py", "consume_events"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - ./services/django:/app
       - ./data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
 
   django-captures-worker:
     build: ./services/django
     command: ["python", "manage.py", "consume_captures"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - ./services/django:/app
       - ./data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
 
   django-registrations-worker:
     build: ./services/django
     command: ["python", "manage.py", "consume_registrations"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - ./services/django:/app
       - ./data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
 
   django-heartbeat-worker:
     build: ./services/django
     command: ["python", "manage.py", "consume_heartbeats"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - ./services/django:/app
       - ./data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
 
   training-scheduler:
     build: ./services/django
     command: ["python", "manage.py", "run_training_scheduler"]
-    environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
-      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
-      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-analytics}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
-      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
-      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      BACKEND_EXTERNAL_URL: ${BACKEND_EXTERNAL_URL:-http://django:8000}
-      LOG_LEVEL: ${LOG_LEVEL:-DEBUG}
+    environment: *django-env
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./services/django:/app
       - ./data:/data
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-deps
     networks:
       - default
       - training-net
@@ -255,6 +179,7 @@ services:
       VITE_LOG_LEVEL: ${VITE_LOG_LEVEL:-debug}
 
   triton:
+    profiles: ["gpu", "dev", "prod"]
     image: nvcr.io/nvidia/tritonserver:24.08-py3
     command:
       - tritonserver
@@ -276,6 +201,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # CPU edge node: runs the trained ONNX model on a video and publishes events
+  # to RabbitMQ exactly like the DeepStream node would.
+  edge-cpu:
+    profiles: ["demo"]
+    build: ./services/edge
+    command:
+      - --model=/models/${EDGE_MODEL:-eva-yolo11n-416.onnx}
+      - --source=${EDGE_SOURCE:-/media/demo.mp4}
+      - --camera-id=${EDGE_CAMERA_ID:-garden}
+      - --device-id=${EDGE_DEVICE_ID:-edge-cpu-1}
+      - --amqp-url=amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/%2F
+      - --realtime
+      - --loop
+      - --stride=2
+    volumes:
+      - ./models:/models:ro
+      - ./media:/media:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      django-worker:
+        condition: service_started
 
   # Dev-only services
   rtsp-relay:
@@ -368,7 +316,7 @@ services:
   init-dev-data:
     profiles: ["dev"]
     build: ./services/django
-    command: ["python", "manage.py", "migrate", "--run-syncdb"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py init_dev_data"]
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-secret-key-change-me}
       DJANGO_DEBUG: "1"

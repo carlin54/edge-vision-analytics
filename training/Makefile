@@ -1,25 +1,29 @@
 PYTHON ?= python
-NAME ?= head-detector
-EPOCHS ?= 50
-BATCH ?= 16
-IMG ?= 640
-WEIGHTS ?= yolov8m.pt
+DATA ?= data/oi4
+DATA_GPU ?= data/oi4-full
 
-VENV := .venv
-ACT := source $(VENV)/bin/activate
+.PHONY: data data-gpu train train-gpu clip test
 
-.PHONY: venv train export clean
+data:
+	$(PYTHON) download_openimages.py --out $(DATA) --cache data/cache \
+		--train-per-class 800 --val-per-class 150 --test-per-class 150
 
-venv:
-	$(PYTHON) -m venv $(VENV)
-	$(ACT) && pip install --upgrade pip && pip install -r requirements.txt
+data-gpu:
+	$(PYTHON) download_openimages.py --out $(DATA_GPU) --cache data/cache \
+		--train-per-class 2500 --val-per-class 150 --test-per-class 150
 
-train: venv
-	$(ACT) && yolo detect train data=data.yaml model=$(WEIGHTS) imgsz=$(IMG) epochs=$(EPOCHS) batch=$(BATCH) name=$(NAME)
+# CPU-friendly: what the shipped edge model was trained with.
+train:
+	$(PYTHON) train.py --data $(DATA)/data.yaml --model yolo11n.pt --epochs 30 --imgsz 416 \
+		--batch 16 --device cpu --name oi4-yolo11n-416
 
-export: venv
-	$(ACT) && yolo export model=runs/detect/$(NAME)/weights/best.pt format=onnx imgsz=$(IMG)
+train-gpu: data-gpu
+	$(PYTHON) train.py --data $(DATA_GPU)/data.yaml --model yolo11s.pt --epochs 100 --imgsz 640 \
+		--batch 32 --device 0 --workers 4 --patience 20 --name oi4-yolo11s-640
 
-clean:
-	rm -rf $(VENV)
+clip:
+	curl -sSfo data/test-images.csv https://storage.googleapis.com/openimages/2018_04/test/test-images-with-rotation.csv
+	$(PYTHON) make_demo_clip.py --data $(DATA) --meta data/test-images.csv --out ../media
 
+test:
+	$(PYTHON) -m pytest -q

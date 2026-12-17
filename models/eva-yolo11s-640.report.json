@@ -1,0 +1,94 @@
+{
+  "run": "oi4-yolo11s-640",
+  "base_weights": "yolo11s.pt",
+  "epochs_requested": 100,
+  "epochs_completed": 100,
+  "imgsz": 640,
+  "batch": 32,
+  "device": "0",
+  "train_minutes": 264.2,
+  "classes": [
+    "rabbit",
+    "car",
+    "cat",
+    "dog"
+  ],
+  "val": {
+    "precision": 0.9372,
+    "recall": 0.8812,
+    "mAP50": 0.9387,
+    "mAP50_95": 0.8147,
+    "per_class": {
+      "rabbit": {
+        "precision": 0.9836,
+        "recall": 0.8706,
+        "mAP50": 0.9731,
+        "mAP50_95": 0.8309
+      },
+      "car": {
+        "precision": 0.8717,
+        "recall": 0.8123,
+        "mAP50": 0.8697,
+        "mAP50_95": 0.7226
+      },
+      "cat": {
+        "precision": 0.9743,
+        "recall": 0.9096,
+        "mAP50": 0.9673,
+        "mAP50_95": 0.8656
+      },
+      "dog": {
+        "precision": 0.9192,
+        "recall": 0.9324,
+        "mAP50": 0.9446,
+        "mAP50_95": 0.8399
+      }
+    }
+  },
+  "test": {
+    "precision": 0.951,
+    "recall": 0.8791,
+    "mAP50": 0.9402,
+    "mAP50_95": 0.8051,
+    "per_class": {
+      "rabbit": {
+        "precision": 0.9853,
+        "recall": 0.8793,
+        "mAP50": 0.9557,
+        "mAP50_95": 0.8182
+      },
+      "car": {
+        "precision": 0.905,
+        "recall": 0.7878,
+        "mAP50": 0.8766,
+        "mAP50_95": 0.708
+      },
+      "cat": {
+        "precision": 0.9641,
+        "recall": 0.9102,
+        "mAP50": 0.9653,
+        "mAP50_95": 0.8466
+      },
+      "dog": {
+        "precision": 0.9494,
+        "recall": 0.9391,
+        "mAP50": 0.9634,
+        "mAP50_95": 0.8478
+      }
+    }
+  },
+  "onnx": {
+    "path": "best.onnx (not committed: 37.9 MB)",
+    "size_mb": 37.93,
+    "cpu_latency": {
+      "median_ms": 236.04,
+      "p90_ms": 304.37,
+      "runs": 50,
+      "cpu": "x86_64"
+    }
+  },
+  "hardware": "NVIDIA GeForce RTX 3080 10 GB under WSL 2 (16 GB RAM cap); about 7.6 GB GPU memory used. The CPU latency was measured on the same PC while other heavy builds were running, so it is pessimistic.",
+  "dataset": {
+    "source": "Open Images V7 via training/Makefile data-gpu (2,500 train images per class requested; 8,186 sampled). The per-split card was not copied off the training machine."
+  }
+}

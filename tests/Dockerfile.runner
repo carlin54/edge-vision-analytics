@@ -1,0 +1,6 @@
+# One image for every SIT tier (integration, e2e, visual, a11y, perf).
+# Visual baselines are only valid when rendered by this exact image.
+FROM mcr.microsoft.com/playwright/python:v1.61.0-jammy
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+WORKDIR /tests

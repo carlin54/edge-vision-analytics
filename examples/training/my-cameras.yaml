@@ -1,0 +1,23 @@
+# Fine-tune on frames from your own cameras, on top of the Open Images set.
+#
+#   python train.py --data ../examples/training/my-cameras.yaml \
+#       --model runs/oi4-yolo11n-416/weights/best.pt --epochs 20 --imgsz 416 --name my-cameras
+#
+# Each folder listed below holds images/ and labels/ in YOLO format: one .txt
+# per image, one line per box: "<class> <cx> <cy> <w> <h>", all 0-1. Class ids
+# must keep this order, or the edge node will report the wrong names.
+# Ultralytics resolves a relative `path` against its own datasets folder, not
+# this file, so give the absolute path of your training/ folder.
+path: /home/you/edge-vision-analytics/training
+train:
+  - data/oi4/images/train      # keep the public data so the model doesn't forget it
+  - data/my-cameras/images/train
+val:
+  - data/my-cameras/images/val # validate on YOUR cameras: that is the number that matters
+test:
+  - data/oi4/images/test       # and keep the public test set to spot regressions
+names:
+  0: rabbit
+  1: car
+  2: cat
+  3: dog

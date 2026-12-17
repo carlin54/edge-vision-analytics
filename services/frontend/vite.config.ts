@@ -13,4 +13,8 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
   },
+  // The SIT browser reaches the preview server by its compose service name.
+  preview: {
+    allowedHosts: ['frontend', 'localhost', '127.0.0.1'],
+  },
 })

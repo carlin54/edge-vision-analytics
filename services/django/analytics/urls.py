@@ -21,6 +21,9 @@ from events.views import (
     base_models_list,
     capture_upload,
     health,
+    test_ingest,
+    test_reset,
+    test_seed,
 )
 
 router = DefaultRouter()
@@ -44,6 +47,9 @@ urlpatterns = [
     path("api/annotations/<int:image_id>/", annotations_view),
     path("api/base-models/", base_models_list),
     path("api/health/", health),
+    path("api/test/reset", test_reset),
+    path("api/test/seed", test_seed),
+    path("api/test/ingest", test_ingest),
 ]
 
 if settings.DEBUG:
