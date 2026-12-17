@@ -292,8 +292,9 @@ edge-cpu`), or add demo history (see [Quick start](#quick-start)).
 Grafana (http://localhost:3000) has ready-made dashboards on the same database: System
 Overview, General Detection, Vehicles, People and Device Health. They suit operations work,
 such as device health and raw event rates. The Overview in the console is the place to look at
-detections. Grafana allows anonymous admin access by default; turn that off before exposing it
-(see [known issues](docs/known-issues.md#security-fine-for-a-demo-not-for-deployment)).
+detections. Anyone can view the dashboards without signing in. To edit them, sign in as `admin`
+with the password in `GF_SECURITY_ADMIN_PASSWORD` (default `admin`: change it before exposing
+Grafana; see [known issues](docs/known-issues.md#security-fine-for-a-demo-not-for-deployment)).
 
 </details>
 
@@ -823,7 +824,7 @@ test tier. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
   - Training examples 3 (smoke test) and 4 (your own cameras) have not been run end to end. They use the same scripts as examples 1 and 2 with other arguments.
 - **Known limitations** ([full list](docs/known-issues.md)):
   - The GPU (DeepStream) node doesn't publish events.
-  - The API has no login, and Grafana allows anonymous admin. Fine on your own network, not on the internet.
+  - The API has no login. Fine on your own network, not on the internet.
   - Times are UTC only.
   - Alert rules have no cool-down.
 

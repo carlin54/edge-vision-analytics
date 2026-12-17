@@ -21,6 +21,7 @@ and documentation, on top of the original platform code (commit `7164742`).
 - Triton moved out of the default compose profile, so `docker compose up` works without an NVIDIA GPU.
 - A one-shot `migrate` service runs before the API and workers.
 - The edge node reconnects to a camera stream that drops, instead of exiting.
+- Grafana's anonymous visitors are viewers, not admins. Sign in as `admin` (password from `GF_SECURITY_ADMIN_PASSWORD`) to edit dashboards.
 
 ### Fixed
 - The Django backend crashed on start-up: `admin.py` imported a model that doesn't exist.
@@ -35,7 +36,7 @@ and documentation, on top of the original platform code (commit `7164742`).
 
 ### Known issues
 - The DeepStream (GPU) node doesn't publish events yet.
-- The API has no authentication, and Grafana allows anonymous admin access.
+- The API has no authentication.
 - Alert rules have no cool-down.
 
 See [docs/known-issues.md](docs/known-issues.md).

@@ -46,7 +46,7 @@ probe means mapping `NvDsObjectMeta` to the same JSON that
   authentication classes. Anyone who can reach port 8080 can read events,
   change camera configs and start training jobs.
 * `DJANGO_DEBUG` defaults to `1` and `ALLOWED_HOSTS` defaults to `*`.
-* Grafana defaults to anonymous **Admin** access (`GF_AUTH_ANONYMOUS_ORG_ROLE=Admin`).
+* Grafana allows anonymous **viewing** (it used to default to anonymous Admin). Its admin password defaults to `admin`; set `GF_SECURITY_ADMIN_PASSWORD`.
 * Camera passwords are stored in plain text. The snapshot endpoint puts them
   in the RTSP URL it passes to `ffmpeg`, so they show up in process listings.
 * `training-scheduler` mounts `/var/run/docker.sock`, which is root on the
