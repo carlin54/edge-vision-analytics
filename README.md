@@ -24,6 +24,18 @@ live dashboard. Everything runs in Docker; a GPU is not needed.
 | **Tests** | 54 unit tests and 81 system tests (integration, e2e, visual, accessibility, performance), all in CI |
 <!-- RESULTS:END -->
 
+### What this project covers
+
+| Area | What was built | Read more |
+|---|---|---|
+| Machine learning | A rabbit, car, cat and dog detector trained from Open Images (COCO has no rabbits), evaluated on held-out data, exported to ONNX; a CPU model and a larger GPU model compared | [Training](#training-a-model), [results](#model-results) |
+| Edge computing | A dependency-light edge node: ONNX inference, NMS, an IoU tracker with a state machine, line counting, reconnects | [Edge node](docs/architecture.md#3-inside-the-edge-node) |
+| Distributed systems | Events over a RabbitMQ fanout exchange, at-least-once delivery, live updates over WebSockets | [The life of one detection](docs/architecture.md#2-the-life-of-one-detection) |
+| Backend | Django REST and Channels; analytics that count objects rather than events; alert rules | [Backend](docs/architecture.md#5-the-backend-ingest-storage-live-updates-and-alerts) |
+| Frontend and data visualisation | A React dashboard with shareable views, keyboard-readable charts and table views | [The dashboard](docs/architecture.md#7-the-dashboard) |
+| Testing | 54 unit tests; 81 system tests in Docker across integration, browser, visual, accessibility and performance tiers; CI | [Testing](docs/architecture.md#11-how-it-is-tested) |
+| Documentation | Architecture with 13 diagrams, design decisions with their costs, an acceptance test, known issues | [Architecture](docs/architecture.md) |
+
 ## Contents
 
 Click a heading below to expand it.
@@ -729,7 +741,7 @@ repository, to keep clones small; train it with `make train-gpu`.
 
 ## How it fits together
 
-<details>
+<details open>
 <summary>Architecture</summary>
 
 ```mermaid
@@ -747,8 +759,24 @@ flowchart LR
 - **Backend.** A worker takes events off RabbitMQ, stores them, pushes them to browsers over WebSocket and checks alert rules. The analytics endpoints (`/api/events/summary/`, `/timeseries/`, `/facets/`) count distinct tracked objects.
 - **Console.** React and TypeScript. The Overview is new; the other pages (Cameras, Devices, Datasets, Training and so on) came with the original project.
 
-Design notes, the data model, the API and how it would scale are in
-[docs/architecture.md](docs/architecture.md).
+[docs/architecture.md](docs/architecture.md) explains each part with its own diagram:
+
+| Diagram | Shows |
+|---|---|
+| [The system at a glance](docs/architecture.md#1-the-system-at-a-glance) | Edge, bus, backend, console and training, and what each is built with |
+| [The life of one detection](docs/architecture.md#2-the-life-of-one-detection) | A sequence diagram from camera frame to dashboard and alert |
+| [Inside the edge node](docs/architecture.md#3-inside-the-edge-node) | Letterbox, ONNX, decoding, NMS, tracking, publishing |
+| [Tracking and counting](docs/architecture.md#4-how-objects-are-tracked-and-counted) | The tracker's state machine, and how objects are counted |
+| [The backend](docs/architecture.md#5-the-backend-ingest-storage-live-updates-and-alerts) | Ingest, storage, live updates and alert evaluation |
+| [The data model](docs/architecture.md#6-the-data-model) | Every table and how they relate |
+| [The dashboard](docs/architecture.md#7-the-dashboard) | How filters, queries, refreshes and the live feed fit together |
+| [The control plane](docs/architecture.md#8-the-control-plane-devices-cameras-and-configuration) | Device registration, heartbeats, configuration, and captures feeding training |
+| [Training](docs/architecture.md#9-training-a-model) | From the Open Images lists to an evaluated ONNX model |
+| [Deployment](docs/architecture.md#10-deployment) | Every container, its port and its compose profile |
+| [Testing](docs/architecture.md#11-how-it-is-tested) | The unit tests and the Dockerised system-test stack |
+
+It ends with the [design decisions](docs/architecture.md#12-design-decisions), each with its
+reason and its cost, and the [scaling limits](docs/architecture.md#13-scaling-and-limits).
 
 </details>
 
