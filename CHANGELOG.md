@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.0 (unreleased, on branch `claude/project-thread-odpg7u`)
+## Unreleased
+
+### Added
+- `docs/architecture.md` rewritten as a full walkthrough with 13 diagrams: the system, the life of one detection, the edge node's pipeline, the tracker's state machine and counting, the backend, the data model, the dashboard, the control plane and captures, training, deployment and testing. It ends with design decisions (each with its reason and cost) and scaling limits.
+- A "What this project covers" table at the top of the README, and a table of the diagrams under *How it fits together*.
+
+## 1.0.0 (2026-12-17)
 
 The first complete version: a trained detector, a CPU edge node, an analytics dashboard, tests
 and documentation, on top of the original platform code (commit `7164742`).
